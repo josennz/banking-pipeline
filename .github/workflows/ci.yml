@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Tofu fmt check
+        run: tofu fmt -check -recursive
+
+      - name: Tofu init
+        run: tofu init -backend=false
+
+      - name: Tofu validate
+        run: tofu validate
+
+      - name: Python syntax check
+        run: |
+          python -m compileall lambdas/
